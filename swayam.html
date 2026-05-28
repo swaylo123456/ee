@@ -1,0 +1,566 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&family=Inter:wght@300;400;500;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#04060f;--bg2:#080c18;--bg3:#0d1124;
+  --blue:#4f8ef7;--purple:#9b6dff;--cyan:#00d4ff;
+  --text:#e8eaf6;--muted:#6b7a9a;
+  --border:rgba(255,255,255,0.06);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--blue),var(--purple));}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;}
+#cur2{position:fixed;width:32px;height:32px;border:1px solid rgba(79,142,247,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+#cur.big{width:20px;height:20px;background:rgba(155,109,255,.4);}
+#cur2.big{width:60px;height:60px;border-color:rgba(155,109,255,.3);}
+
+/* LOADER */
+#ldr{position:fixed;inset:0;z-index:9990;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .8s;}
+#ldr.hide{opacity:0;pointer-events:none;}
+.ldr-txt{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--blue),var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:ldPulse 1.2s ease-in-out infinite;}
+@keyframes ldPulse{0%,100%{filter:brightness(.7);}50%{filter:brightness(1.3);}}
+.ldr-pct{font-size:.72rem;letter-spacing:.2em;color:var(--muted);}
+.ldr-track{width:180px;height:1px;background:rgba(255,255,255,.08);}
+.ldr-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan));animation:ldrBar 2.2s ease forwards;}
+@keyframes ldrBar{0%{width:0;}100%{width:100%;}}
+
+/* CANVAS BG */
+#cvs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 2.5rem;display:flex;justify-content:space-between;align-items:center;background:rgba(4,6,15,.7);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:padding .3s;}
+.nl{font-family:'Space Grotesk',sans-serif;font-weight:900;font-size:1.1rem;letter-spacing:.06em;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nm{display:flex;gap:1.8rem;list-style:none;}
+.nm a{color:var(--muted);font-size:.78rem;text-decoration:none;letter-spacing:.06em;transition:color .2s;position:relative;}
+.nm a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s;}
+.nm a:hover{color:var(--text);}
+.nm a:hover::after{width:100%;}
+.nbtn{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;padding:.5rem 1.3rem;border-radius:50px;font-size:.78rem;font-weight:700;cursor:pointer;letter-spacing:.04em;position:relative;overflow:hidden;transition:transform .2s;}
+.nbtn::after{content:'';position:absolute;inset:-100%;background:rgba(255,255,255,.15);transform:skewX(-20deg);transition:inset .4s;}
+.nbtn:hover::after{inset:-20% -20% -20% 150%;}
+.nbtn:hover{transform:scale(1.06);}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden;z-index:1;}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(79,142,247,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,.04) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite;}
+@keyframes gridMove{0%{background-position:0 0;}100%{background-position:60px 60px;}}
+.hglow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glowPulse 4s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6;}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1;}}
+.hglow2{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(155,109,255,.07) 0%,transparent 70%);top:30%;right:10%;animation:glowPulse 6s ease-in-out infinite reverse;}
+
+.hbadge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:50px;padding:.35rem .9rem;font-size:.7rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:2rem;animation:fadeSlideUp .9s .3s both;}
+.hbadge-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.4s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+.htitle{font-family:'Space Grotesk',sans-serif;font-size:clamp(4rem,11vw,8rem);font-weight:900;line-height:.95;letter-spacing:-.04em;margin-bottom:.5rem;animation:fadeSlideUp .9s .5s both;}
+.htitle .line{display:block;overflow:hidden;}
+.htitle .inner{display:block;animation:lineReveal .9s ease both;}
+.htitle .inner.d2{animation-delay:.7s;}
+.hl1{color:var(--text);}
+.hl2{background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 50%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 200%;animation:gradShift 4s ease infinite,lineReveal .9s .7s both;}
+@keyframes gradShift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+@keyframes lineReveal{from{transform:translateY(110%);}to{transform:translateY(0);}}
+
+.hsub{font-size:clamp(.85rem,1.8vw,1rem);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:1.5rem auto 2.5rem;animation:fadeSlideUp .9s .9s both;}
+.hbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeSlideUp .9s 1.1s both;}
+
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;padding:.85rem 2.2rem;border-radius:50px;font-size:.85rem;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s;letter-spacing:.04em;}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(79,142,247,.3);}
+.btn-p::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left .5s;}
+.btn-p:hover::before{left:100%;}
+.btn-o{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.12);padding:.85rem 2.2rem;border-radius:50px;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .3s;backdrop-filter:blur(10px);}
+.btn-o:hover{border-color:var(--blue);color:var(--blue);box-shadow:0 0 20px rgba(79,142,247,.1);transform:translateY(-2px);}
+
+.hscroll{margin-top:4rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;animation:fadeSlideUp .9s 1.4s both;}
+.hscroll-txt{font-size:.65rem;letter-spacing:.2em;color:var(--muted);}
+.hscroll-anim{width:20px;height:32px;border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;justify-content:center;padding-top:5px;}
+.hscroll-dot{width:3px;height:7px;background:var(--blue);border-radius:2px;animation:scrollDot 1.8s ease-in-out infinite;}
+@keyframes scrollDot{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(12px);opacity:0;}}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;padding:2rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.015);position:relative;z-index:1;}
+.marquee{display:flex;gap:3rem;width:max-content;animation:marquee 20s linear infinite;}
+.marquee-item{font-family:'Space Grotesk',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.2em;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:1rem;}
+.marquee-item span{color:var(--blue);}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.sec{padding:7rem 2.5rem;max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.sl{font-size:.68rem;letter-spacing:.18em;color:var(--blue);text-transform:uppercase;display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;}
+.sl::before{content:'';width:24px;height:1px;background:var(--blue);}
+.st{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.1;letter-spacing:-.03em;}
+.st em{font-style:normal;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease;}
+.rv.on{opacity:1;transform:none;}
+.rv.left{transform:translateX(-40px);}
+.rv.left.on{transform:none;}
+.rv.right{transform:translateX(40px);}
+.rv.right.on{transform:none;}
+.rv.scale{transform:scale(.92);}
+.rv.scale.on{transform:none;}
+
+/* ABOUT */
+.about-g{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.aimg{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;background:var(--bg3);}
+.aimg-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:6rem;background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(155,109,255,.08));}
+.aimg::after{content:'';position:absolute;inset:-2px;border-radius:22px;background:linear-gradient(135deg,var(--blue),var(--purple),var(--cyan));z-index:-1;animation:borderRotate 4s linear infinite;}
+@keyframes borderRotate{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(360deg);}}
+.aimg-badge{position:absolute;bottom:1.5rem;left:1.5rem;background:rgba(4,6,15,.85);backdrop-filter:blur(20px);border:1px solid rgba(79,142,247,.2);border-radius:12px;padding:.75rem 1rem;font-size:.75rem;}
+.aimg-badge b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.skill-row{display:flex;flex-direction:column;gap:.9rem;margin-top:1.5rem;}
+.skl{display:flex;flex-direction:column;gap:.35rem;}
+.skl-h{display:flex;justify-content:space-between;font-size:.78rem;}
+.skl-pct{color:var(--blue);}
+.skl-track{height:2px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.skl-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.16,1,.3,1);}
+
+/* SERVICES */
+.sbg{background:var(--bg2);position:relative;z-index:1;}
+.sbg::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:800px;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--purple),transparent);}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-top:3rem;}
+.scard{background:var(--bg2);padding:2rem 1.5rem;transition:all .3s;cursor:pointer;position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,142,247,.07),rgba(155,109,255,.07));opacity:0;transition:opacity .3s;}
+.scard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--purple));transform:scaleX(0);transition:transform .4s;transform-origin:left;}
+.scard:hover::before{opacity:1;}
+.scard:hover::after{transform:scaleX(1);}
+.scard:hover{transform:translateY(-4px);}
+.scard:hover .sicon{transform:scale(1.2) rotate(-5deg);}
+.sicon{font-size:1.8rem;margin-bottom:1rem;display:block;transition:transform .3s;}
+.sname{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:.4rem;}
+.sdesc{font-size:.75rem;color:var(--muted);line-height:1.6;}
+
+/* PORTFOLIO */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.5rem;}
+.pc{border-radius:16px;overflow:hidden;aspect-ratio:16/10;position:relative;cursor:pointer;border:1px solid var(--border);}
+.pc-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;transition:transform .6s cubic-bezier(.16,1,.3,1);}
+.pc:hover .pc-bg{transform:scale(1.1);}
+.pc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,6,15,.95) 0%,rgba(4,6,15,.4) 50%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:1.25rem;transform:translateY(30px);opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);}
+.pc:hover .pc-ov{opacity:1;transform:none;}
+.pc-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:48px;height:48px;background:rgba(79,142,247,.2);border:1px solid rgba(79,142,247,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:transform .4s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px);}
+.pc:hover .pc-play{transform:translate(-50%,-50%) scale(1);}
+.pt{font-size:.88rem;font-weight:600;margin-bottom:.2rem;}
+.ptg{font-size:.7rem;color:var(--blue);}
+.pfilters{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:2rem;}
+.pf{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .9rem;border-radius:50px;font-size:.72rem;cursor:pointer;transition:all .25s;}
+.pf.act,.pf:hover{background:linear-gradient(135deg,var(--blue),var(--purple));border-color:transparent;color:#fff;}
+
+/* STATS */
+.stats-bg{background:var(--bg2);position:relative;overflow:hidden;z-index:1;}
+.stats-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(79,142,247,.04),transparent);}
+.sgrd{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;max-width:1000px;margin:0 auto;padding:0 2.5rem;}
+.st-card{padding:3rem 1.5rem;text-align:center;border-right:1px solid var(--border);position:relative;overflow:hidden;}
+.st-card:last-child{border-right:none;}
+.st-card::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);}
+.st-num{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,5vw,3.8rem);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--text),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.st-lbl{font-size:.72rem;color:var(--muted);margin-top:.4rem;letter-spacing:.08em;}
+
+/* TESTIMONIALS */
+.ti-wrap{overflow:hidden;padding:1rem 0 4rem;}
+.ti-track{display:flex;gap:1.25rem;width:max-content;animation:tiScroll 30s linear infinite;}
+.ti-track:hover{animation-play-state:paused;}
+@keyframes tiScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.ti-card{min-width:300px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.75rem;flex-shrink:0;transition:border-color .3s;}
+.ti-card:hover{border-color:rgba(79,142,247,.3);}
+.ti-q{font-size:2rem;line-height:1;color:var(--blue);margin-bottom:.5rem;font-family:'Space Grotesk',sans-serif;font-weight:900;}
+.ti-txt{font-size:.82rem;color:var(--muted);line-height:1.75;margin-bottom:1.25rem;}
+.ti-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;flex-shrink:0;}
+
+/* WORKFLOW */
+.wf-bg{background:var(--bg2);position:relative;z-index:1;}
+.wf-steps{display:flex;flex-direction:column;gap:0;max-width:800px;margin:3rem auto 0;}
+.wf-s{display:grid;grid-template-columns:80px 1fr;gap:2rem;position:relative;}
+.wf-s:not(:last-child)::after{content:'';position:absolute;left:39px;top:64px;width:2px;height:calc(100% - 24px);background:linear-gradient(var(--blue),var(--purple));}
+.wf-num{width:78px;height:78px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:900;color:var(--blue);flex-shrink:0;position:relative;transition:all .4s;}
+.wf-s.on .wf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent;box-shadow:0 0 30px rgba(79,142,247,.3);}
+.wf-body{padding-bottom:3rem;}
+.wf-t{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.4rem;}
+.wf-d{font-size:.82rem;color:var(--muted);line-height:1.65;}
+
+/* CONTACT */
+.ct-card{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:3rem;position:relative;overflow:hidden;}
+.ct-card::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(155,109,255,.08),transparent 70%);}
+.ct-card::after{content:'';position:absolute;bottom:-80px;left:-80px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.06),transparent 70%);}
+.fg{margin-bottom:1.1rem;}
+.fg label{display:block;font-size:.7rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.45rem;}
+.fg input,.fg textarea,.fg select{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.75rem 1rem;color:var(--text);font-size:.85rem;font-family:'Inter',sans-serif;transition:border-color .25s,box-shadow .25s;outline:none;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(79,142,247,.4);box-shadow:0 0 0 3px rgba(79,142,247,.06);}
+.fg textarea{height:100px;resize:vertical;}
+.fg select option{background:#0d1124;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+/* WA */
+.wa-fixed{position:absolute;bottom:0;right:2.5rem;transform:translateY(50%);display:none;}
+.wa-float{display:inline-flex;align-items:center;gap:.6rem;background:#25d366;color:#fff;border:none;padding:.7rem 1.4rem .7rem .9rem;border-radius:50px;font-size:.82rem;font-weight:700;cursor:pointer;animation:waPulse 2.5s ease-in-out infinite;}
+@keyframes waPulse{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,.3);}50%{box-shadow:0 4px 40px rgba(37,211,102,.6);}}
+.wa-icon{width:28px;height:28px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 2.5rem;text-align:center;position:relative;z-index:1;}
+.flogo{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1.25rem;display:block;}
+.flinks{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+.flinks a{color:var(--muted);font-size:.78rem;text-decoration:none;transition:color .2s;}
+.flinks a:hover{color:var(--blue);}
+.fcopy{font-size:.72rem;color:var(--muted);}
+
+/* BACK TO TOP */
+#btt{position:fixed;bottom:2rem;left:2rem;z-index:99;width:38px;height:38px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--blue);font-size:.9rem;opacity:0;transform:translateY(8px);transition:all .3s;backdrop-filter:blur(12px);}
+#btt.show{opacity:1;transform:none;}
+
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:none;}}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .nm{display:none;}
+  .about-g{grid-template-columns:1fr;}
+  .pgrid{grid-template-columns:1fr 1fr;}
+  .fr{grid-template-columns:1fr;}
+  .sec{padding:5rem 1.5rem;}
+  .htitle{font-size:clamp(3rem,12vw,5rem);}
+}
+</style>
+
+<div id="ldr">
+  <div class="ldr-txt">SE</div>
+  <div class="ldr-track"><div class="ldr-fill"></div></div>
+  <div class="ldr-pct" id="ldrPct">LOADING... 0%</div>
+</div>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<canvas id="cvs"></canvas>
+
+<nav id="nav">
+  <div class="nl">SWAYAM EDITS</div>
+  <ul class="nm">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nbtn" onclick="openWA()">Hire Me ↗</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="position:relative;overflow:hidden;z-index:1;">
+  <div class="hgrid"></div>
+  <div class="hglow"></div>
+  <div class="hglow2"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hbadge"><span class="hbadge-dot"></span>Available for Projects</div>
+    <h1 class="htitle">
+      <span class="line"><span class="inner hl1">SWAYAM</span></span>
+      <span class="line"><span class="inner d2 hl2">EDITS</span></span>
+    </h1>
+    <p class="hsub">Cinematic &nbsp;·&nbsp; Reels &nbsp;·&nbsp; YouTube &nbsp;·&nbsp; Motion Graphics</p>
+    <div class="hbtns">
+      <button class="btn-p" onclick="openWA()">✦ Hire Me Now</button>
+      <button class="btn-o" onclick="smoothTo('portfolio')">▶ Watch Portfolio</button>
+    </div>
+    <div class="hscroll">
+      <div class="hscroll-txt">SCROLL DOWN</div>
+      <div class="hscroll-anim"><div class="hscroll-dot"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee" id="mq">
+    <span class="marquee-item">REEL EDITING <span>✦</span></span>
+    <span class="marquee-item">YOUTUBE EDITING <span>✦</span></span>
+    <span class="marquee-item">COLOR GRADING <span>✦</span></span>
+    <span class="marquee-item">MOTION GRAPHICS <span>✦</span></span>
+    <span class="marquee-item">GAMING MONTAGES <span>✦</span></span>
+    <span class="marquee-item">CINEMATIC ADS <span>✦</span></span>
+    <span class="marquee-item">SHORTS EDITING <span>✦</span></span>
+    <span class="marquee-item">THUMBNAIL DESIGN <span>✦</span></span>
+    <span class="marquee-item">REEL EDITING <span>✦</span></span>
+    <span class="marquee-item">YOUTUBE EDITING <span>✦</span></span>
+    <span class="marquee-item">COLOR GRADING <span>✦</span></span>
+    <span class="marquee-item">MOTION GRAPHICS <span>✦</span></span>
+    <span class="marquee-item">GAMING MONTAGES <span>✦</span></span>
+    <span class="marquee-item">CINEMATIC ADS <span>✦</span></span>
+    <span class="marquee-item">SHORTS EDITING <span>✦</span></span>
+    <span class="marquee-item">THUMBNAIL DESIGN <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="sec">
+  <div class="about-g">
+    <div class="aimg rv left">
+      <div class="aimg-inner">🎬</div>
+      <div class="aimg-badge"><b>3+</b>Years of Cinematic Editing</div>
+    </div>
+    <div class="rv right">
+      <div class="sl">About Me</div>
+      <h2 class="st" style="margin-bottom:1.2rem;">Creating <em>Stories</em><br>That Captivate</h2>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.8;margin-bottom:2rem;">I'm Swayam — a video editor who transforms raw footage into premium cinematic experiences. Specialising in reels, YouTube content, brand ads and motion graphics with Apple-level precision and Netflix-quality aesthetics.</p>
+      <div class="skill-row">
+        <div class="skl"><div class="skl-h"><span>Premiere Pro &amp; After Effects</span><span class="skl-pct">97%</span></div><div class="skl-track"><div class="skl-fill" style="width:97%" data-w="97"></div></div></div>
+        <div class="skl"><div class="skl-h"><span>DaVinci Color Grading</span><span class="skl-pct">91%</span></div><div class="skl-track"><div class="skl-fill" style="width:91%" data-w="91"></div></div></div>
+        <div class="skl"><div class="skl-h"><span>Motion Graphics / VFX</span><span class="skl-pct">86%</span></div><div class="skl-track"><div class="skl-fill" style="width:86%" data-w="86"></div></div></div>
+        <div class="skl"><div class="skl-h"><span>Short-form &amp; Reels</span><span class="skl-pct">95%</span></div><div class="skl-track"><div class="skl-fill" style="width:95%" data-w="95"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<div class="sbg">
+<div class="sec">
+  <div class="rv" style="text-align:center;margin-bottom:1rem;">
+    <div class="sl" style="justify-content:center;">What I Do</div>
+    <h2 class="st">Premium <em>Services</em></h2>
+  </div>
+  <div class="sgrid rv scale">
+    <div class="scard"><span class="sicon">📱</span><div class="sname">Reel Editing</div><div class="sdesc">Viral short-form content for Instagram, TikTok &amp; Shorts with trending sounds and hooks.</div></div>
+    <div class="scard"><span class="sicon">▶️</span><div class="sname">YouTube Editing</div><div class="sdesc">Long-form edits with retention pacing, B-rolls, dynamic graphics and perfect audio.</div></div>
+    <div class="scard"><span class="sicon">🎮</span><div class="sname">Gaming Montages</div><div class="sdesc">High-energy montages with beat-sync cuts, VFX and pro-grade sound design.</div></div>
+    <div class="scard"><span class="sicon">🎥</span><div class="sname">Cinematic Ads</div><div class="sdesc">Brand commercials that look like big-budget Hollywood-level productions.</div></div>
+    <div class="scard"><span class="sicon">🎨</span><div class="sname">Color Grading</div><div class="sdesc">Hollywood-grade colour correction and cinematic LUTs for any mood or style.</div></div>
+    <div class="scard"><span class="sicon">✨</span><div class="sname">Motion Graphics</div><div class="sdesc">Animated titles, lower thirds and VFX overlays for a polished premium finish.</div></div>
+    <div class="scard"><span class="sicon">⚡</span><div class="sname">Shorts Editing</div><div class="sdesc">Fast-paced, scroll-stopping shorts engineered for maximum watch time.</div></div>
+    <div class="scard"><span class="sicon">🖼️</span><div class="sname">Thumbnail Design</div><div class="sdesc">Click-boosting thumbnails that dominate feeds and double your CTR.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio" class="sec">
+  <div class="rv" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+    <div><div class="sl">My Work</div><h2 class="st">Featured <em>Portfolio</em></h2></div>
+    <div class="pfilters">
+      <button class="pf act" data-f="all">All</button>
+      <button class="pf" data-f="reels">Reels</button>
+      <button class="pf" data-f="yt">YouTube</button>
+      <button class="pf" data-f="gaming">Gaming</button>
+      <button class="pf" data-f="ads">Ads</button>
+    </div>
+  </div>
+  <div class="pgrid" id="pgrid">
+    <div class="pc rv scale" data-c="reels" style="grid-column:span 2;"><div class="pc-bg" style="background:linear-gradient(135deg,#0d0520,#050d2a);">🌆</div><div class="pc-play">▶</div><div class="pc-ov"><div class="pt">Urban Life Reel — 2.1M Views</div><div class="ptg">Reels · Instagram</div></div></div>
+    <div class="pc rv scale" data-c="yt"><div class="pc-bg" style="background:linear-gradient(135deg,#080520,#150520);">🎙️</div><div class="pc-play">▶</div><div class="pc-ov"><div class="pt">Podcast Full Edit</div><div class="ptg">YouTube · Long-form</div></div></div>
+    <div class="pc rv scale" data-c="gaming"><div class="pc-bg" style="background:linear-gradient(135deg,#050d1a,#0d0520);">🎮</div><div class="pc-play">▶</div><div class="pc-ov"><div class="pt">FPS Montage · 1.8M</div><div class="ptg">Gaming · Montage</div></div></div>
+    <div class="pc rv scale" data-c="ads"><div class="pc-bg" style="background:linear-gradient(135deg,#150d05,#050d15);">🛍️</div><div class="pc-play">▶</div><div class="pc-ov"><div class="pt">Brand Commercial</div><div class="ptg">Ads · Cinematic</div></div></div>
+    <div class="pc rv scale" data-c="reels"><div class="pc-bg" style="background:linear-gradient(135deg,#15051a,#050d28);">💃</div><div class="pc-play">▶</div><div class="pc-ov"><div class="pt">Dance Reel · Viral</div><div class="ptg">Reels · TikTok</div></div></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bg" style="padding:5rem 0;">
+  <div class="sgrd">
+    <div class="st-card rv"><div class="st-num" id="s1">0</div><div class="st-lbl">Projects Completed</div></div>
+    <div class="st-card rv"><div class="st-num" id="s2">0</div><div class="st-lbl">Happy Clients</div></div>
+    <div class="st-card rv"><div class="st-num" id="s3">0</div><div class="st-lbl">Years Experience</div></div>
+    <div class="st-card rv"><div class="st-num" id="s4">0</div><div class="st-lbl">Views Generated</div></div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="sec" style="overflow:visible;">
+  <div class="rv" style="text-align:center;margin-bottom:2.5rem;">
+    <div class="sl" style="justify-content:center;">Client Love</div>
+    <h2 class="st">What Clients <em>Say</em></h2>
+  </div>
+</section>
+<div class="ti-wrap">
+  <div class="ti-track" id="tiTrack">
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Swayam transformed my YouTube channel completely. Cinematic edits, perfect pacing — my views tripled in just two months.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">AR</div><div><div style="font-size:.82rem;font-weight:600;">Aryan Sharma</div><div style="font-size:.7rem;color:var(--muted);">YouTube · 500K</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">My brand ad looked like a Netflix production. Incredibly talented — he understands storytelling at a deep level.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">PM</div><div><div style="font-size:.82rem;font-weight:600;">Priya Mehta</div><div style="font-size:.7rem;color:var(--muted);">Fashion Founder</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Fastest turnaround I've seen with zero quality compromise. Gaming montage went viral — 2M views in a week!</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">RK</div><div><div style="font-size:.82rem;font-weight:600;">Rahul Kumar</div><div style="font-size:.7rem;color:var(--muted);">Gaming · 1.2M subs</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Worked with many editors. Swayam is on a different level — attention to detail, color work, everything is flawless.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">NP</div><div><div style="font-size:.82rem;font-weight:600;">Neha Patel</div><div style="font-size:.7rem;color:var(--muted);">Lifestyle · 800K</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Our product launch got 500K organic views. Swayam knows exactly how to make content that stops the scroll.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">DT</div><div><div style="font-size:.82rem;font-weight:600;">Dev Trivedi</div><div style="font-size:.7rem;color:var(--muted);">D2C Brand Owner</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Swayam transformed my YouTube channel completely. Cinematic edits, perfect pacing — my views tripled in just two months.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">AR</div><div><div style="font-size:.82rem;font-weight:600;">Aryan Sharma</div><div style="font-size:.7rem;color:var(--muted);">YouTube · 500K</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">My brand ad looked like a Netflix production. Incredibly talented — he understands storytelling at a deep level.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">PM</div><div><div style="font-size:.82rem;font-weight:600;">Priya Mehta</div><div style="font-size:.7rem;color:var(--muted);">Fashion Founder</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Fastest turnaround with zero quality compromise. Gaming montage went viral — 2M views in a week!</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">RK</div><div><div style="font-size:.82rem;font-weight:600;">Rahul Kumar</div><div style="font-size:.7rem;color:var(--muted);">Gaming · 1.2M subs</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Worked with many editors. Swayam is on a different level — color work and attention to detail is flawless.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">NP</div><div><div style="font-size:.82rem;font-weight:600;">Neha Patel</div><div style="font-size:.7rem;color:var(--muted);">Lifestyle · 800K</div></div></div></div>
+    <div class="ti-card"><div class="ti-q">"</div><div class="ti-txt">Our product launch got 500K organic views. He knows how to make content that stops the scroll.</div><div style="display:flex;align-items:center;gap:.6rem;"><div class="ti-av">DT</div><div><div style="font-size:.82rem;font-weight:600;">Dev Trivedi</div><div style="font-size:.7rem;color:var(--muted);">D2C Brand Owner</div></div></div></div>
+  </div>
+</div>
+
+<!-- WORKFLOW -->
+<div class="wf-bg">
+<div class="sec">
+  <div class="rv" style="text-align:center;margin-bottom:1rem;">
+    <div class="sl" style="justify-content:center;">The Process</div>
+    <h2 class="st">How We <em>Work</em></h2>
+  </div>
+  <div class="wf-steps">
+    <div class="wf-s rv"><div class="wf-num">01</div><div class="wf-body"><div class="wf-t">Client Consultation</div><div class="wf-d">We connect to understand your vision, brand style, references and project requirements in complete detail.</div></div></div>
+    <div class="wf-s rv"><div class="wf-num">02</div><div class="wf-body"><div class="wf-t">Editing &amp; Production</div><div class="wf-d">Deep dive into footage — cuts, colour grading, motion graphics, audio mixing, all crafted to perfection.</div></div></div>
+    <div class="wf-s rv"><div class="wf-num">03</div><div class="wf-body"><div class="wf-t">Review &amp; Revisions</div><div class="wf-d">You review the first cut and share feedback. Up to 3 revision rounds — your satisfaction is guaranteed.</div></div></div>
+    <div class="wf-s rv"><div class="wf-num">04</div><div class="wf-body"><div class="wf-t">Final Delivery</div><div class="wf-d">Delivered in your preferred format and resolution, optimised for every platform, on time every time.</div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" class="sec" style="max-width:700px;">
+  <div class="rv" style="text-align:center;margin-bottom:2.5rem;">
+    <div class="sl" style="justify-content:center;">Get In Touch</div>
+    <h2 class="st">Start Your <em>Project</em></h2>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:.75rem;line-height:1.7;">Tell me about your vision and let's create something extraordinary together.</p>
+  </div>
+  <div class="ct-card rv">
+    <div class="fr">
+      <div class="fg"><label>Name</label><input type="text" placeholder="Your name" /></div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="your@email.com" /></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Service</label><select><option>Select a service</option><option>Reel Editing</option><option>YouTube Editing</option><option>Gaming Montage</option><option>Cinematic Ad</option><option>Color Grading</option><option>Motion Graphics</option></select></div>
+      <div class="fg"><label>Budget</label><input type="text" placeholder="e.g. ₹2,000 – ₹5,000" /></div>
+    </div>
+    <div class="fg"><label>Project Details</label><textarea placeholder="Describe your project, references, timeline..."></textarea></div>
+    <button class="btn-p" style="width:100%;padding:1rem;font-size:.9rem;" onclick="openWA()">✦ Send via WhatsApp</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="flogo">SWAYAM EDITS</span>
+  <div class="flinks">
+    <a href="#hero">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a>
+  </div>
+  <div style="display:flex;gap:.75rem;justify-content:center;margin-bottom:1.5rem;">
+    <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='#4f8ef7';this.style.color='#4f8ef7'" onmouseout="this.style.borderColor='rgba(255,255,255,.06)';this.style.color='#6b7a9a'">IG</a>
+    <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='#4f8ef7';this.style.color='#4f8ef7'" onmouseout="this.style.borderColor='rgba(255,255,255,.06)';this.style.color='#6b7a9a'">YT</a>
+    <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='#4f8ef7';this.style.color='#4f8ef7'" onmouseout="this.style.borderColor='rgba(255,255,255,.06)';this.style.color='#6b7a9a'">TW</a>
+  </div>
+  <div class="fcopy">© 2025 Swayam Edits · Crafting cinematic stories that move people.</div>
+</footer>
+
+<div id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+// LOADER
+let p=0;
+const pi=setInterval(()=>{
+  p=Math.min(p+Math.random()*12,100);
+  document.getElementById('ldrPct').textContent='LOADING... '+Math.floor(p)+'%';
+  if(p>=100){clearInterval(pi);setTimeout(()=>document.getElementById('ldr').classList.add('hide'),300);}
+},80);
+
+// CURSOR
+const c1=document.getElementById('cur'),c2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c1.style.left=mx+'px';c1.style.top=my+'px';});
+document.querySelectorAll('button,a,.scard,.pc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{c1.classList.add('big');c2.classList.add('big');});
+  el.addEventListener('mouseleave',()=>{c1.classList.remove('big');c2.classList.remove('big');});
+});
+(function lag(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;c2.style.left=rx+'px';c2.style.top=ry+'px';requestAnimationFrame(lag);})();
+
+// CANVAS PARTICLES
+const cv=document.getElementById('cvs'),ctx=cv.getContext('2d');
+let W=cv.width=window.innerWidth,H=cv.height=window.innerHeight;
+window.addEventListener('resize',()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;});
+const pts=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.2+.3,op:Math.random()*.5+.15}));
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(79,142,247,${p.op})`;ctx.fill();
+  });
+  pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<110){
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle=`rgba(79,142,247,${.08*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke();
+    }
+  }));
+  requestAnimationFrame(draw);
+}
+draw();
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('on');
+      e.target.querySelectorAll('.skl-fill').forEach(f=>{f.style.transform='scaleX(1)';});
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+// WORKFLOW HIGHLIGHT
+const wfObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});
+},{threshold:.5});
+document.querySelectorAll('.wf-s').forEach(el=>wfObs.observe(el));
+
+// STATS COUNTER
+const targets={s1:350,s2:200,s3:3,s4:50};
+const sfx={s4:'M+'};
+const stObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const id=e.target.id;if(!targets[id])return;
+    let v=0;const end=targets[id];
+    const t=setInterval(()=>{v=Math.min(v+(end/80),end);e.target.textContent=Math.floor(v)+(sfx[id]||'+');if(v>=end)clearInterval(t);},20);
+    stObs.unobserve(e.target);
+  });
+},{threshold:.5});
+['s1','s2','s3','s4'].forEach(id=>{const el=document.getElementById(id);if(el)stObs.observe(el);});
+
+// PORTFOLIO FILTER
+document.querySelectorAll('.pf').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pf').forEach(b=>b.classList.remove('act'));
+    btn.classList.add('act');
+    const f=btn.dataset.f;
+    document.querySelectorAll('.pc').forEach(card=>{
+      const show=f==='all'||card.dataset.c===f;
+      card.style.transition='opacity .35s,transform .35s';
+      card.style.opacity=show?'1':'.15';
+      card.style.transform=show?'':'scale(.93)';
+      card.style.pointerEvents=show?'auto':'none';
+    });
+  });
+});
+
+// HERO PARALLAX
+document.addEventListener('mousemove',e=>{
+  const x=(e.clientX/window.innerWidth-.5)*30;
+  const y=(e.clientY/window.innerHeight-.5)*15;
+  const t=document.querySelector('.htitle');
+  const g=document.querySelector('.hglow');
+  if(t)t.style.transform=`translate(${x*.25}px,${y*.25}px)`;
+  if(g)g.style.transform=`translate(calc(-50% + ${x*.5}px),calc(-50% + ${y*.5}px))`;
+});
+
+// MAGNETIC BTNS
+document.querySelectorAll('.btn-p,.btn-o,.nbtn').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{
+    const r=btn.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2;
+    const y=e.clientY-r.top-r.height/2;
+    btn.style.transform=`translate(${x*.18}px,${y*.25}px)`;
+  });
+  btn.addEventListener('mouseleave',()=>{btn.style.transform='';});
+});
+
+// BACK TO TOP
+const btt=document.getElementById('btt');
+window.addEventListener('scroll',()=>btt.classList.toggle('show',window.scrollY>500));
+
+// SMOOTH SCROLL
+function smoothTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+
+// WA
+function openWA(){
+  window.open('https://wa.me/919023515014?text='+encodeURIComponent('Hello Swayam Edits, I want professional video editing services.'),'_blank');
+}
+</script>
